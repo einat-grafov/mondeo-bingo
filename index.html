@@ -254,7 +254,6 @@ const squares = [
   'Collective "ooooh"',
   '"I\'ve been playing with this..."',
   'Eyes glaze over during technical explanation',
-  'FREE SPACE',
   'A project name gets dropped',
   '"Remember when we did this manually?"',
   'Mindblown reaction',
@@ -317,6 +316,7 @@ function initBoard() {
   const gridEl = document.getElementById('bingoGrid');
   gridEl.innerHTML = '';
   const shuffled = seededShuffle(squares, seed);
+  shuffled.splice(12, 0, 'FREE SPACE');
   const marks = getMarks();
 
   shuffled.forEach((text, i) => {
