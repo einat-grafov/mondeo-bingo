@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI BINGO — Mondeo Studio Edition</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    background: #f5f4f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 32px 16px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.10);
+    padding: 36px 36px 32px;
+    max-width: 680px;
+    width: 100%;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 28px;
+    position: relative;
+  }
+
+  .header h1 {
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    color: #111;
+    line-height: 1.1;
+  }
+
+  .header h1 span {
+    color: #6c47ff;
+  }
+
+  .header p {
+    font-size: 0.78rem;
+    color: #999;
+    margin-top: 6px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .card-badge {
+    display: inline-block;
+    background: #6c47ff;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 20px;
+    padding: 3px 12px;
+    margin-top: 8px;
+  }
+
+  .col-headers {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-bottom: 0;
+  }
+
+  .col-header {
+    text-align: center;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: #6c47ff;
+    padding: 4px 0 8px;
+    letter-spacing: 0.15em;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .square {
+    border: 1.5px solid #e2e2e2;
+    border-radius: 8px;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: #222;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    user-select: none;
+    background: #fff;
+  }
+
+  .square:hover {
+    background: #f5f2ff;
+    border-color: #c4b5fd;
+  }
+
+  .square.marked {
+    background: #6c47ff;
+    border-color: #6c47ff;
+    color: #fff;
+  }
+
+  .square.free {
+    background: #111;
+    border-color: #111;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    cursor: default;
+  }
+
+  .square.free:hover {
+    background: #111;
+    border-color: #111;
+  }
+
+  .bingo-banner {
+    display: none;
+    text-align: center;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: #6c47ff;
+    letter-spacing: -1px;
+    padding: 16px 0 8px;
+    animation: pop 0.3s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .footer-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .footer-text {
+    font-size: 0.72rem;
+    color: #bbb;
+    letter-spacing: 0.04em;
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 8px 22px;
+    background: #111;
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: background 0.15s;
+    text-decoration: none;
+  }
+
+  .btn:hover { background: #6c47ff; }
+
+  .btn-ghost {
+    background: transparent;
+    color: #6c47ff;
+    border: 1.5px solid #6c47ff;
+  }
+
+  .btn-ghost:hover {
+    background: #6c47ff;
+    color: #fff;
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .card { box-shadow: none; border-radius: 0; padding: 20px; }
+    .footer-row { display: none; }
+    .bingo-banner { display: none !important; }
+    .square { cursor: default; }
+    .square:hover { background: #fff; border-color: #e2e2e2; }
+    .square.free:hover { background: #111; border-color: #111; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="header">
+    <h1>AI BINGO <span>—</span> Mondeo Studio Edition</h1>
+    <p>Click a square when it happens &nbsp;·&nbsp; First to 5 in a row wins</p>
+    <div class="card-badge" id="cardBadge"></div>
+  </div>
+
+  <div class="col-headers">
+    <div class="col-header">B</div>
+    <div class="col-header">I</div>
+    <div class="col-header">N</div>
+    <div class="col-header">G</div>
+    <div class="col-header">O</div>
+  </div>
+
+  <div class="grid" id="bingoGrid"></div>
+
+  <div class="bingo-banner" id="bingoBanner">🎉 BINGO!</div>
+
+  <div class="footer-row">
+    <span class="footer-text">Mondeo Studio &nbsp;·&nbsp; 2026</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a href="bingo-cards.html" class="btn btn-ghost">All Cards</a>
+      <button class="btn" onclick="resetMarks()">Reset Marks</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const squares = [
+  'Someone says "prompt"',
+  'Demo crashes live',
+  '"It\'s like magic"',
+  'Adam gets mentioned',
+  '"Can it do ___?"',
+  '"We saved X hours"',
+  '"So... are we all getting replaced?"',
+  'Einat says "game changer"',
+  'Someone asks about copyright',
+  '"It\'s not perfect but..."',
+  'Awkward silence after demo',
+  '"This is just the beginning"',
+  '"Takes up so many tokens/credits"',
+  'Someone mentions ChatGPT',
+  '"Back when I started..."',
+  'Client gets blamed',
+  'Collective "ooooh"',
+  '"I\'ve been playing with this..."',
+  'Eyes glaze over during technical explanation',
+  'FREE SPACE',
+  'A project name gets dropped',
+  '"Remember when we did this manually?"',
+  'Mindblown reaction',
+  '"Wait, that\'s actually good"',
+  'Someone takes a screenshot'
+];
+
+// Seeded PRNG (mulberry32)
+function seededRandom(seed) {
+  return function() {
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function seededShuffle(arr, seed) {
+  const a = [...arr];
+  const rand = seededRandom(seed);
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Read ?card=N from URL
+const params = new URLSearchParams(window.location.search);
+const cardNum = parseInt(params.get('card')) || 0;
+const seed = cardNum > 0 ? cardNum * 1337 : Math.floor(Math.random() * 99999);
+const label = cardNum > 0 ? `Card #${cardNum}` : 'Random Card';
+
+document.getElementById('cardBadge').textContent = label;
+document.title = `AI BINGO — ${label}`;
+
+const storageKey = `bingo_marks_${cardNum || seed}`;
+
+function getMarks() {
+  try { return JSON.parse(localStorage.getItem(storageKey)) || []; } catch { return []; }
+}
+function saveMarks(marks) {
+  try { localStorage.setItem(storageKey, JSON.stringify(marks)); } catch {}
+}
+
+function checkBingo(marks) {
+  const grid = Array.from({length: 5}, (_, r) =>
+    Array.from({length: 5}, (_, c) => marks.includes(r * 5 + c))
+  );
+  for (let i = 0; i < 5; i++) {
+    if (grid[i].every(Boolean)) return true;
+    if (grid.map(r => r[i]).every(Boolean)) return true;
+  }
+  if ([0,1,2,3,4].map(i => grid[i][i]).every(Boolean)) return true;
+  if ([0,1,2,3,4].map(i => grid[i][4-i]).every(Boolean)) return true;
+  return false;
+}
+
+function initBoard() {
+  const gridEl = document.getElementById('bingoGrid');
+  gridEl.innerHTML = '';
+  const shuffled = seededShuffle(squares, seed);
+  const marks = getMarks();
+
+  shuffled.forEach((text, i) => {
+    const isFree = text === 'FREE SPACE';
+    const sq = document.createElement('div');
+    sq.className = 'square' + (isFree ? ' free' : '') + (isFree || marks.includes(i) ? ' marked' : '');
+    sq.textContent = text;
+    sq.dataset.index = i;
+    if (!isFree) {
+      sq.addEventListener('click', () => {
+        const idx = parseInt(sq.dataset.index);
+        const current = getMarks();
+        const next = current.includes(idx) ? current.filter(x => x !== idx) : [...current, idx];
+        saveMarks(next);
+        sq.classList.toggle('marked');
+        const banner = document.getElementById('bingoBanner');
+        if (checkBingo(next)) {
+          banner.style.display = 'block';
+        } else {
+          banner.style.display = 'none';
+        }
+      });
+    }
+    gridEl.appendChild(sq);
+  });
+
+  if (checkBingo(marks)) {
+    document.getElementById('bingoBanner').style.display = 'block';
+  }
+}
+
+function resetMarks() {
+  saveMarks([]);
+  document.getElementById('bingoBanner').style.display = 'none';
+  initBoard();
+}
+
+initBoard();
+</script>
+</body>
+</html>
